@@ -1,10 +1,19 @@
 
+using Asp.Versioning;
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using Hangfire;
+using Hangfire.SqlServer;
 using HospitalManagementApi.Data;
 using HospitalManagementApi.Helpers;
-using HospitalManagementApi.Interfaces;
+using HospitalManagementApi.Middleware;
+using HospitalManagementApi.Models;
+using HospitalManagementApi.Repositories;
+using HospitalManagementApi.Repositories.Interfaces;
 using HospitalManagementApi.Services;
-using Microsoft.EntityFrameworkCore;
+using HospitalManagementApi.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -25,13 +34,48 @@ namespace HospitalManagementApi
             builder.Services.AddScoped<IPatientService, PatientService>();
             builder.Services.AddScoped<IAppointmentService, AppointmentService>();
             builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
+            builder.Services.AddScoped<IAuditService, AuditService>();
+            builder.Services.AddScoped<IEmailService, EmailService>();
 
+            builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+            builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+            builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+            builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+            builder.Services.AddScoped<IEmailRepository, EmailRepository>();
+            builder.Services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();
+            builder.Services.AddScoped<IPatientRepository, PatientRepository>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+
+            builder.Services.AddApiVersioning(options =>
+            {
+                options.DefaultApiVersion = new ApiVersion(1, 0);
+                options.AssumeDefaultVersionWhenUnspecified = true;
+                options.ReportApiVersions = true;
+                options.ApiVersionReader = new UrlSegmentApiVersionReader(); // Forces URL parsing
+            })
+             .AddApiExplorer(options =>
+             {
+                 options.GroupNameFormat = "'v'VVV";
+
+                 // CRITICAL FIX: This replaces {version} placeholder text with real numbers (e.g. 1, 2) in Swagger
+                 options.SubstituteApiVersionInUrl = true;
+             });
+
+            builder.Services.AddAutoMapper(cfg =>
+            {
+                cfg.AddMaps(typeof(Program).Assembly);
+            });
             //builder.Services.AddControllers();
             builder.Services.AddControllers()
                 .AddJsonOptions(options =>
                 {
                     options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
                 });
+
+            builder.Services.AddFluentValidationAutoValidation();
+
+            builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
@@ -79,6 +123,9 @@ namespace HospitalManagementApi
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection("EmailSettings"));
+
             builder.Services.AddAuthentication(
     JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -101,6 +148,11 @@ namespace HospitalManagementApi
                             builder.Configuration["Jwt:Key"]!))
             };
     });
+            builder.Services.AddHangfire(config =>
+    config.UseSqlServerStorage(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            builder.Services.AddHangfireServer();
 
             var app = builder.Build();
 
@@ -113,10 +165,13 @@ namespace HospitalManagementApi
 
             app.UseHttpsRedirection();
 
+            app.UseMiddleware<ExceptionMiddleware>();
+
             app.UseAuthentication();
 
             app.UseAuthorization();
 
+            app.UseHangfireDashboard("/hangfire");
 
             app.MapControllers();
 

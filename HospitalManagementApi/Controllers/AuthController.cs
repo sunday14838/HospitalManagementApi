@@ -1,11 +1,14 @@
-﻿using HospitalManagementApi.DTOs.Auth;
-using HospitalManagementApi.Interfaces;
+﻿using Asp.Versioning;
+using HospitalManagementApi.DTOs.Auth;
+using HospitalManagementApi.Services.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HospitalManagementApi.Controllers
 {
-    [Route("api/[controller]")]
+    //[Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
     public class AuthController : ControllerBase
     {

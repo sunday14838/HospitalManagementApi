@@ -1,12 +1,15 @@
-﻿using HospitalManagementApi.DTOs.Patient;
-using HospitalManagementApi.Interfaces;
+﻿using Asp.Versioning;
+using HospitalManagementApi.DTOs.Patient;
+using HospitalManagementApi.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HospitalManagementApi.Controllers
 {
-    [Route("api/[controller]")]
+    //[Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
     [Authorize]
     public class PatientController : ControllerBase
@@ -19,9 +22,9 @@ namespace HospitalManagementApi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll(int page, int pageSize)
         {
-            return Ok(await _patientService.GetAllAsync());
+            return Ok(await _patientService.GetAllAsync(page, pageSize));
         }
 
         [HttpGet("{id}")]

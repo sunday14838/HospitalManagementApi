@@ -1,7 +1,7 @@
 ﻿using HospitalManagementApi.DTOs.Doctor;
 using HospitalManagementApi.Models;
 
-namespace HospitalManagementApi.Interfaces
+namespace HospitalManagementApi.Services.Interfaces
 {
     public interface IDoctorService
     {
@@ -9,7 +9,7 @@ namespace HospitalManagementApi.Interfaces
 
         Task<Doctor?> GetByIdAsync(int id);
 
-        Task<Doctor> CreateAsync(CreateDoctorDto dto);
+        Task<DoctorResponseDto> CreateAsync(CreateDoctorDto dto);
 
         Task<string> UpdateAsync(int id, UpdateDoctorDto dto);
 

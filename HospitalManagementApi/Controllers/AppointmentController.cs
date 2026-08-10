@@ -1,13 +1,15 @@
-﻿using HospitalManagementApi.DTOs.Appointment;
-using HospitalManagementApi.Interfaces;
+﻿using Asp.Versioning;
+using HospitalManagementApi.DTOs.Appointment;
+using HospitalManagementApi.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HospitalManagementApi.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     [Authorize]
     public class AppointmentController : ControllerBase
     {
@@ -20,7 +22,7 @@ namespace HospitalManagementApi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<ActionResult<IEnumerable<AppointmentDto>>> GetAll()
         {
             return Ok(await _appointmentService.GetAllAsync());
         }

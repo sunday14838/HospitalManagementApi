@@ -8,6 +8,6 @@
 
         public string Password { get; set; } = string.Empty;
 
-        public string Role { get; set; } = "Patient";
+        //public string Role { get; set; } = "Patient";
     }
 }

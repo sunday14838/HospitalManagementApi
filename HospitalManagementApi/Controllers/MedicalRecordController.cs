@@ -1,12 +1,15 @@
-﻿using HospitalManagementApi.DTOs.MedicalRecord;
-using HospitalManagementApi.Interfaces;
+﻿using Asp.Versioning;
+using HospitalManagementApi.DTOs.MedicalRecord;
+using HospitalManagementApi.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HospitalManagementApi.Controllers
 {
-    [Route("api/[controller]")]
+    //[Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
     [Authorize]
     public class MedicalRecordController : ControllerBase

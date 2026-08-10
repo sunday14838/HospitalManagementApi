@@ -1,27 +1,27 @@
 ﻿using HospitalManagementApi.Data;
 using HospitalManagementApi.DTOs.Auth;
 using HospitalManagementApi.Helpers;
-using HospitalManagementApi.Interfaces;
 using HospitalManagementApi.Models;
+using HospitalManagementApi.Repositories.Interfaces;
+using HospitalManagementApi.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace HospitalManagementApi.Services
 {
     public class AuthService : IAuthService
     {
-        private readonly AppDbContext _context;
+        private readonly IAuthRepository authRepository;
         private readonly JwtHelper _jwtHelper;
 
-        public AuthService(AppDbContext context, JwtHelper jwtHelper)
+        public AuthService(IAuthRepository authRepository, JwtHelper jwtHelper)
         {
-            _context = context;
+            this.authRepository = authRepository;
             _jwtHelper = jwtHelper;
         }
 
         public async Task<string> RegisterAsync(RegisterDto dto)
         {
-            var existingUser = await _context.Users
-                .FirstOrDefaultAsync(x => x.Email == dto.Email);
+            var existingUser = await authRepository.ExistingUser(dto.Email);
 
             if (existingUser != null)
             {
@@ -35,20 +35,18 @@ namespace HospitalManagementApi.Services
                 FullName = dto.FullName,
                 Email = dto.Email,
                 PasswordHash = hashedPassword,
-                Role = dto.Role
+                //Role = dto.Role
             };
 
-            _context.Users.Add(user);
-
-            await _context.SaveChangesAsync();
+            authRepository.Add(user);
+            await authRepository.SaveChangesAsync();
 
             return "Registration successful";
         }
 
         public async Task<string> LoginAsync(LoginDto dto)
         {
-            var user = await _context.Users
-                .FirstOrDefaultAsync(x => x.Email == dto.Email);
+            var user = await authRepository.ExistingUser(dto.Email);
 
             if (user == null)
             {

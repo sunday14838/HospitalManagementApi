@@ -1,6 +1,6 @@
 ﻿using HospitalManagementApi.DTOs.Auth;
 
-namespace HospitalManagementApi.Interfaces
+namespace HospitalManagementApi.Services.Interfaces
 {
     public interface IAuthService
     {

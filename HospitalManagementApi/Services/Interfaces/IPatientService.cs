@@ -1,11 +1,11 @@
 ﻿using HospitalManagementApi.DTOs.Patient;
 using HospitalManagementApi.Models;
 
-namespace HospitalManagementApi.Interfaces
+namespace HospitalManagementApi.Services.Interfaces
 {
     public interface IPatientService
     {
-        Task<IEnumerable<Patient>> GetAllAsync();
+        Task<IEnumerable<Patient>> GetAllAsync(int page, int pageSize);
 
         Task<Patient?> GetByIdAsync(int id);
 

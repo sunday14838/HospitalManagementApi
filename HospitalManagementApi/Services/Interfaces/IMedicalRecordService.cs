@@ -1,7 +1,7 @@
 ﻿using HospitalManagementApi.DTOs.MedicalRecord;
 using HospitalManagementApi.Models;
 
-namespace HospitalManagementApi.Interfaces
+namespace HospitalManagementApi.Services.Interfaces
 {
     public interface IMedicalRecordService
     {

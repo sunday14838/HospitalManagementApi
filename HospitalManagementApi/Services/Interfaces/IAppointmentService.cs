@@ -1,13 +1,13 @@
 ﻿using HospitalManagementApi.DTOs.Appointment;
 using HospitalManagementApi.Models;
 
-namespace HospitalManagementApi.Interfaces
+namespace HospitalManagementApi.Services.Interfaces
 {
     public interface IAppointmentService
     {
-        Task<IEnumerable<Appointment>> GetAllAsync();
+        Task<IEnumerable<AppointmentDto>> GetAllAsync();
 
-        Task<Appointment?> GetByIdAsync(int id);
+        Task<AppointmentDto?> GetByIdAsync(int id);
 
         Task<object> CreateAsync(CreateAppointmentDto dto);
 
